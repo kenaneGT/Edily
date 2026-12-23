@@ -6,15 +6,16 @@ button{font:inherit;color:#fff;border:3px solid #a53df5;border-radius:22px;backg
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #25055c}
 .j{background:linear-gradient(#ffd92e,#ffa800);border-color:#ffe773;color:#300a70;font-size:34px;border-radius:50px;box-shadow:0 8px 0 #b86a00}
 .logo{width:min(78vw,360px);border-radius:36px;margin:auto;box-shadow:0 0 40px #d36bff}
-h1{font-size:34px;text-shadow:0 4px 0 #25055c}.h{display:flex;justify-content:space-between;align-items:center}.h button{width:58px;height:58px;padding:0;border-radius:50%;font-size:24px}
+h1{font-size:32px;text-shadow:0 4px 0 #25055c}.h{display:flex;justify-content:space-between;align-items:center}.h button{width:58px;height:58px;padding:0;border-radius:50%;font-size:24px}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.d{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g button{padding:14px 2px;font-size:14px;border-color:#ffffff66}.g span,.d span{display:block;font-size:40px}
 .c{background:#f6ecff;color:#300a70;border-radius:28px;padding:34px 14px;box-shadow:0 8px 0 #25055c}
 .mot{font-size:11vmin;overflow-wrap:anywhere}.oui{background:#31b34f;color:#fff}.non{background:#e8425a;color:#fff}
 .l{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.l button{padding:11px 0;border-radius:12px;border-width:2px}
+.k{color:#ffd92e;font-size:14px;letter-spacing:1px}.z{border:3px dashed #c98bff;border-radius:22px;padding:18px;opacity:.8}
 #s{position:fixed;inset:0;background:#3a0a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;z-index:9;transition:opacity .4s}
 #s div{width:70%;height:18px;border-radius:9px;background:#25055c;overflow:hidden}#s i{display:block;height:100%;background:#ffc400;animation:p 2s forwards}@keyframes p{from{width:0}to{width:100%}}
 textarea{border-radius:16px;padding:10px;font:inherit}
-</style></head><body><div id="s"><img class="logo" src="logo.png" onerror="this.remove()"><h1>Charades</h1><div><i></i></div>Chargement…</div><main id="a"></main><script>
+</style></head><body><div id="s"><img class="logo" src="logo.png" onerror="this.remove()"><h1>Charades</h1><div><i></i></div>Chargement…<span class="k">by Kyntech</span></div><main id="a"></main><script>
 const C={"Animaux":["🐾","#ffab00","Éléphant,Kangourou,Pingouin,Girafe,Serpent,Poule,Gorille,Crabe,Requin,Chameau,Grenouille,Canard,Escargot,Crocodile"],
 "Métiers":["👷","#1e7cf0","Pompier,Dentiste,Boulanger,Pilote,Coiffeur,Plombier,Facteur,Astronaute,Fermier,Magicien,Vétérinaire,Cuisinier,Mécanicien,Pêcheur"],
 "Objets":["🎁","#8b2fe0","Parapluie,Échelle,Ventilateur,Télécommande,Marteau,Miroir,Ciseaux,Valise,Réveil,Guitare,Balai,Casserole,Jumelles"],
@@ -34,9 +35,9 @@ const tete=(t,r="menu()")=>`<div class="h">${B("←",r)}<h1>${t}</h1><span style
 function voir(v,h){vue=v;$("a").innerHTML=h}
 function bip(f){if(!R.son)return;au=au||new AudioContext();const o=au.createOscillator(),g=au.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g).connect(au.destination);o.start();o.stop(au.currentTime+.15)}
 function stop(){clearInterval(T);partie++;bloque=true;window.Natif&&Natif.paysage(false)}
-function menu(){stop();voir("menu",`<div class="h">${B("⚙️","params()")}${B("🏆","trophee()")}</div><img class="logo" src="logo.png" onerror="this.outerHTML='<h1>🤔 Charades</h1>'">${B("▶ Jouer","categories('front')","j")}<p>Choisissez un mode :</p><div class="d">${B("<span>🙆</span>Sur le front","categories('front')")}${B("<span>🧩</span>Mots à compléter","categories('trous')")}</div><p>⭐ Amuse-toi et teste tes talents de devinette !</p>`)}
-function trophee(){voir("top",`${tete("Trophée")}<div class="c"><div class="mot">🏆 ${R.top}</div>Meilleur score</div>`)}
-function categories(m){stop();mode=m;voir("cat",`${tete(m=="front"?"Sur le front":"Compléter")}<p>Choisissez un thème :</p><div class="g">${Object.entries(C).map(([n,v])=>B(`<span>${v[0]}</span>${n}`,`pret('${n}')`,"","background:"+v[1])).join("")}</div>${B("🎲 Tout mélanger","pret('Mélange')")}${R.perso.trim()?B("✏️ Mes cartes","pret('Mes cartes')"):""}`)}
+function menu(){stop();voir("menu",`<div class="h">${B("⚙️","params()")}</div><img class="logo" src="logo.png" onerror="this.outerHTML='<h1>🤔 Charades</h1>'">${B("▶ Jouer","modes()","j")}<p class="k">by Kyntech</p>`)}
+function modes(){stop();voir("modes",`${tete("Jouer")}<div class="d">${B("<span>🙆</span>Sur le front","categories('front')")}${B("<span>🧩</span>Mots à compléter","categories('trous')")}</div><div class="z">🚧 Autres jeux en construction</div>`)}
+function categories(m){stop();mode=m;voir("cat",`${tete(m=="front"?"Sur le front":"Compléter","modes()")}<p>Choisissez un thème :</p><div class="g">${Object.entries(C).map(([n,v])=>B(`<span>${v[0]}</span>${n}`,`pret('${n}')`,"","background:"+v[1])).join("")}</div>${B("🎲 Tout mélanger","pret('Mélange')")}${R.perso.trim()?B("✏️ Mes cartes","pret('Mes cartes')"):""}`)}
 function pret(n){stop();cat=n;voir("pret",`${tete(n,"categories(mode)")}<div class="c">${mode=="front"?"📱 Téléphone sur le front, en largeur.<br><br>Baisse : trouvé. Lève : passer.":"🧩 Complète les lettres manquantes."}</div>${B("▶ Go !","lancer()","j")}`)}
 function lancer(){const l=cat=="Mes cartes"?R.perso.split("\n").map(s=>s.trim()).filter(Boolean):cat=="Mélange"?Object.values(C).flatMap(v=>v[2].split(",")):C[cat][2].split(",");
 pile=mel(l);score=0;res=[];const p=++partie;let n=3;window.Natif&&Natif.paysage(mode=="front");
@@ -56,10 +57,14 @@ function bilan(){stop();bip(150);if(score>R.top){R.top=score;sauver()}voir("fin"
 function params(){voir("par",`${tete("Paramètres")}<div class="d">
 ${B("🔊 Son : "+(R.son?"oui":"non"),"bascule('son')")}${B("📳 Vibration : "+(R.vib?"oui":"non"),"bascule('vib')")}
 ${B("⏱ Durée : "+R.duree+" s","tourner('duree',[30,60,90,120])")}${B("📱 Capteur : "+{0.5:"sensible",0.65:"normal",0.8:"ferme"}[R.seuil],"tourner('seuil',[0.5,0.65,0.8])")}
-${B("↕️ Gestes : "+(R.inv?"inversés":"normaux"),"bascule('inv')")}</div><p>Mes cartes (un mot par ligne)</p><textarea rows="5" oninput="R.perso=this.value;sauver()">${esc(R.perso)}</textarea>`)}
+${B("↕️ Gestes : "+(R.inv?"inversés":"normaux"),"bascule('inv')")}${B("🏆 Record : "+R.top,"params()")}</div>${B("💡 Proposer un jeu","proposer()")}${B("💬 Contacter l'administrateur","contact()")}<p>Mes cartes (un mot par ligne)</p><textarea rows="4" oninput="R.perso=this.value;sauver()">${esc(R.perso)}</textarea><p class="k">by Kyntech</p>`)}
+function proposer(){voir("prop",`${tete("Proposer un jeu","params()")}<textarea id="p" rows="6" placeholder="Décris ton idée de jeu…"></textarea>${B("Envoyer sur WhatsApp","envoyer()","oui")}`)}
+function envoyer(){const t=$("p").value.trim();if(t)ecrire("Proposition de jeu : "+t)}
+function ecrire(t){window.Natif&&Natif.whatsapp(t)}
+function contact(){voir("contact",`${tete("Administrateur","params()")}<div class="c">WhatsApp<h2>694367475</h2></div>${B("💬 Écrire sur WhatsApp","ecrire('Bonjour, je vous contacte depuis Charades.')","oui")}<p class="k">by Kyntech</p>`)}
 function bascule(k){R[k]=!R[k];sauver();params()}
 function tourner(k,l){R[k]=l[(l.indexOf(R[k])+1)%l.length];sauver();params()}
 function pencher(z){if(mode!="front"||vue!="jeu")return;if(Math.abs(z)<.3)arme=true;else if(arme&&!bloque&&Math.abs(z)>R.seuil){arme=false;repondre((z<0)!=R.inv)}}
-function retour(){if(vue=="menu")window.Natif&&Natif.quitter();else menu()}
+function retour(){if(vue=="menu")window.Natif&&Natif.quitter();else if(vue=="prop"||vue=="contact")params();else if(vue=="cat")modes();else menu()}
 menu();setTimeout(()=>{$("s").style.opacity=0;setTimeout(()=>$("s").remove(),400)},2100);
 </script></body></html>

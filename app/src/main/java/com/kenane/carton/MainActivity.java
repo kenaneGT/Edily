@@ -1,6 +1,8 @@
 package com.kenane.carton;
 import android.app.Activity;
+import android.content.Intent;
 import android.hardware.*;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.*;
@@ -16,6 +18,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void paysage(final boolean on) { runOnUiThread(() -> setRequestedOrientation(on ? 6 : 1)); }
       @JavascriptInterface public void quitter() { runOnUiThread(() -> finish()); }
+      @JavascriptInterface public void whatsapp(final String texte) { runOnUiThread(() -> {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/237694367475?text=" + Uri.encode(texte)))); }
+        catch (Exception e) { android.widget.Toast.makeText(MainActivity.this, "Écris au 694367475 sur WhatsApp", 1).show(); }
+      }); }
     }, "Natif");
     web.loadUrl("file:///android_asset/index.html");
     setContentView(web);
