@@ -1,21 +1,25 @@
-// Nouveaux jeux : Secoue, Anagramme, Petit bac, Classement
-const GAGES=['Imite une poule pendant 10 secondes 🐔','Chante le refrain de ton choix 🎤','Fais 5 sauts de grenouille 🐸','Parle comme un robot jusqu’au prochain tour 🤖','Fais un compliment à ton voisin 💛','Danse sans musique pendant 15 secondes 💃','Raconte une blague 😄','Mime un animal choisi par le groupe 🦁','Dis l’alphabet à l’envers depuis M 🔤','Tiens sur un pied jusqu’à ton prochain tour 🦩'];
-let type='gage';
-const alea=l=>l[Math.random()*l.length|0];
-function secoue(t){stop();type=t||type;voir('secoue',`${tete('Secoue !','modes()')}<div class="d">${B('🎯 Gages',"secoue('gage')",type=='gage'?'oui':'')}${B('🎲 Dés',"secoue('de')",type=='de'?'oui':'')}</div>${B('👉 Qui commence ?',"secoue('qui')",type=='qui'?'oui':'')}<div class="c"><h1 id="r" style="color:#300a70;text-shadow:none">📳 Secoue le téléphone</h1></div>${B('Ou touche ici','tirer()','j')}`)}
-function tirer(){const r=$('r');r.textContent=type=='gage'?alea(GAGES):type=='de'?alea(['⚀','⚁','⚂','⚃','⚄','⚅'])+' '+alea(['⚀','⚁','⚂','⚃','⚄','⚅']):alea(['Le plus jeune','Le plus âgé','La personne à ta gauche','La personne à ta droite','Toi !','Celui qui a les plus grands pieds']);bip(880);R.vib&&navigator.vibrate(200)}
-function bac(){stop();voir('bac',`${tete('Petit bac','modes()')}<div class="c"><div class="mot" id="r">?</div></div><p>Prénom · Animal · Ville · Métier · Aliment · Objet</p><h1 id="t">60 s</h1>${B('📳 Secoue ou touche','lettreBac()','j')}`)}
-function lettreBac(){clearInterval(T);$('r').textContent=alea([...'ABCDEFGHIJLMNOPRSTV']);bip(880);const f=Date.now()+60000;T=setInterval(()=>{const s=Math.ceil((f-Date.now())/1000);$('t').textContent=s>0?s+' s':'Stop ! ✋';if(s<=0){clearInterval(T);bip(150)}},250)}
-window.secouer=()=>{vue=='secoue'?tirer():vue=='bac'&&lettreBac()};
-let but,saisi,reste;
-function anagramme(){stop();mode='ana';cat='Anagramme';score=0;res=[];pile=mel(Object.values(C).flatMap(v=>v[2].split(',')).filter(m=>/^\p{L}{4,9}$/u.test(m)));fin=Date.now()+R.duree*1000;T=setInterval(tic,200);motAna()}
-function motAna(){but=norm(pile.shift());saisi='';reste=mel([...but]);bloque=false;dessinAna()}
-function dessinAna(){voir('jeu',`<h1>⏱ <span id="t"></span> · ⭐ ${score}</h1><div class="c"><div class="mot">${saisi.padEnd(but.length,'_')}</div></div><div class="l">${reste.map((x,i)=>B(x,`lettre2(${i})`)).join('')}</div><div class="d">${B('↩️ Effacer',"saisi='';reste=mel([...but]);dessinAna()")}${B('🔄 Passer','finMot(false)')}</div>${B('Arrêter','bilan()')}`);tic()}
-function lettre2(i){saisi+=reste.splice(i,1)[0];if(reste.length)return dessinAna();if(saisi==but)finMot(true);else{bip(220);saisi='';reste=mel([...but]);dessinAna()}}
-function finMot(ok){if(ok)score++;res.push((ok?'✅ ':'❌ ')+but);bip(ok?880:220);pile.length?motAna():bilan()}
+// Compétition par équipes, Secoue, records sur l'accueil
+const GAGES=['Imite une poule pendant 10 secondes 🐔','Chante le refrain de ton choix 🎤','Fais 5 sauts de grenouille 🐸','Parle comme un robot jusqu’au prochain tour 🤖','Fais un compliment à ton voisin 💛','Danse sans musique pendant 15 secondes 💃','Raconte une blague 😄','Mime un animal choisi par le groupe 🦁'];
+let comp=null,nbE=2,nbM=1;
+R.rec=R.rec||{front:0,trous:0,champion:''};
+function secoue(){stop();voir('secoue',`${tete('Secoue !','modes()')}<p>Secoue le téléphone : il donne un gage à faire. Idéal pour l’équipe qui perd.</p><div class="c"><h2 id="r">📳 Secoue !</h2></div>${B('Ou touche ici','tirer()','j')}`)}
+function tirer(){$('r').textContent=GAGES[Math.random()*GAGES.length|0];bip(880);R.vib&&navigator.vibrate(200)}
+window.secouer=()=>{vue=='secoue'&&tirer()};
+function competition(){stop();comp=null;voir('comp',`${tete('Compétition','modes()')}<p>Équipes de 2 : un joueur devine, l’autre fait deviner.</p><p>Nombre d’équipes</p><div class="g">${[2,3,4,5,6].map(n=>B(n,`nbE=${n};competition()`,n==nbE?'oui':'')).join('')}</div><p>Manches</p><div class="g">${[1,2,3].map(n=>B(n,`nbM=${n};competition()`,n==nbM?'oui':'')).join('')}</div>${Array.from({length:nbE},(_,i)=>`<input class="eq" maxlength="24" value="Équipe ${i+1}" style="font:inherit;padding:12px;border-radius:14px">`).join('')}${B('Choisir le thème','themes()','j')}`)}
+function themes(){const noms=[...document.querySelectorAll('.eq')].map((e,i)=>e.value.trim()||'Équipe '+(i+1));comp={noms,pts:noms.map(()=>0),tour:0,total:noms.length*nbM,vus:[]};voir('cat',`${tete('Thème','modes()')}<div class="g">${Object.entries(C).map(([n,v])=>B(`<span>${v[0]}</span>${n}`,`cat='${n}';auTour()`,'','background:'+v[1])).join('')}</div>${B('🎲 Tout mélanger',"cat='Mélange';auTour()")}`)}
+const tableau=()=>comp.noms.map((n,i)=>[n,comp.pts[i]]).sort((a,b)=>b[1]-a[1]).map(([n,p])=>`${esc(n)} : ${p}`).join('<br>');
+function auTour(){stop();mode='front';voir('pret',`<h1>Au tour de<br>${esc(comp.noms[comp.tour%comp.noms.length])}</h1><div class="c">${tableau()}</div><p>Téléphone sur le front. Baisse : trouvé. Lève : passer.</p>${B('▶ Go !','tourEquipe()','j')}`)}
+function tourEquipe(){lancer();pile=pile.filter(m=>!comp.vus.includes(m))}
 const finPartie=bilan;
-bilan=function(){const s=score,j=mode=='ana'?'Anagramme':mode=='front'?'Front':'Compléter';finPartie();if(mode=='ana')document.querySelector('.j').setAttribute('onclick','anagramme()');if(s>0)$('a').insertAdjacentHTML('afterbegin',`<div id="nom"><input id="n" maxlength="14" placeholder="Ton prénom" style="font:inherit;padding:12px;border-radius:14px;width:55%"> ${B('🏆 Enregistrer',`noter(${s},'${j}')`)}</div>`)};
-function noter(s,j){R.scores=[...(R.scores||[]),{n:$('n').value.trim()||'Joueur',s,j}].sort((a,b)=>b.s-a.s).slice(0,10);sauver();$('nom').remove()}
-function classement(){voir('top',`${tete('Classement','modes()')}<div class="c">${(R.scores||[]).map((x,i)=>`${['🥇','🥈','🥉'][i]||i+1+'.'} ${esc(x.n)} : ${x.s} (${x.j})`).join('<br>')||'Aucun score pour le moment'}</div>`)}
+bilan=function(){if(!comp){const m=mode;R.rec[m]=Math.max(R.rec[m]||0,score);sauver();return finPartie()}
+stop();bip(150);comp.pts[comp.tour%comp.noms.length]+=score;comp.vus.push(...res.map(r=>r.slice(2)));comp.tour++;
+if(comp.tour<comp.total)return auTour();
+const max=Math.max(...comp.pts),g=comp.noms.filter((n,i)=>comp.pts[i]==max).join(' et ');R.rec.champion=g+' ('+max+' pts)';sauver();
+voir('fin',`<h1>🏆 ${esc(g)}</h1><div class="c">${tableau()}</div>${B('Revanche','competition()','j')}${B('Menu','menu()')}`);comp=null};
 const lesModes=modes;
-modes=function(){lesModes();document.querySelector('.z').insertAdjacentHTML('beforebegin',`<div class="d">${B('<span>📳</span>Secoue !','secoue()')}${B('<span>🔀</span>Anagramme','anagramme()')}${B('<span>📝</span>Petit bac','bac()')}${B('<span>🏆</span>Classement','classement()')}</div>`)};
+modes=function(){comp=null;lesModes();document.querySelector('.z').insertAdjacentHTML('beforebegin',`${B('🏆 Compétition par équipes','competition()','j','font-size:22px')}${B('📳 Secoue : gages','secoue()')}`)};
+const accueil=menu;
+menu=function(){comp=null;accueil();$('a').insertAdjacentHTML('beforeend',`<div class="c" style="padding:14px">🙆 Sur le front : ${R.rec.front||0}<br>🧩 Mots à compléter : ${R.rec.trous||0}<br>🏆 Champions : ${esc(R.rec.champion||'aucun')}</div>`)};
+const options=params;
+params=function(){options();document.querySelector('button[onclick="params()"]')?.remove()};
+if(vue=='menu')menu();
