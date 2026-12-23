@@ -12,9 +12,15 @@ public class MainActivity extends Activity implements SensorEventListener {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
     web = new WebView(this);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+    web.setWebViewClient(new WebViewClient() {
+      @Override public void onPageFinished(WebView v, String url) {
+        v.evaluateJavascript("var e=document.createElement('script');e.src='son.js';document.body.appendChild(e)", null);
+      }
+    });
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void paysage(final boolean on) { runOnUiThread(() -> setRequestedOrientation(on ? 6 : 1)); }
       @JavascriptInterface public void quitter() { runOnUiThread(() -> finish()); }
