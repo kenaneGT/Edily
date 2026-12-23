@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.kenane.carton'
+  compileSdk 35
+  defaultConfig { applicationId 'com.kenane.carton'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+}

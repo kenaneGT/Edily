@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box;margin:0}body{background:#1f5c73;color:#fff6e6;font:600 17px sans-serif;text-align:center;min-height:100vh;display:flex}
+main{margin:auto;width:100%;max-width:640px;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1,.mot{font-family:sans-serif-condensed,sans-serif;font-weight:900}
+.c{background:#c89b64;color:#2b1b0e;border-radius:6px 12px 5px 14px;box-shadow:0 6px 0 #a3743f;padding:16px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}button{font:700 17px sans-serif;border:0;border-radius:8px;padding:13px;background:#fff6e6;color:#2b1b0e}
+button.c{background:#c89b64}.oui{background:#2f8a4c;color:#fff}.non{background:#c4472f;color:#fff}
+.mot{font-size:12vmin;overflow-wrap:anywhere}.l{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.l button{padding:11px 0}
+</style></head><body><main id="a"></main><script>
+const C={Métiers:"Pompier,Dentiste,Boulanger,Pilote,Coiffeur,Plombier,Facteur,Astronaute,Fermier,Magicien,Vétérinaire,Photographe,Cuisinier,Mécanicien,Infirmier,Pêcheur",
+Objets:"Parapluie,Échelle,Ventilateur,Télécommande,Marteau,Miroir,Ciseaux,Valise,Réveil,Aspirateur,Guitare,Balai,Casserole,Jumelles,Trampoline,Seau",
+Animaux:"Éléphant,Kangourou,Pingouin,Girafe,Serpent,Poule,Gorille,Crabe,Requin,Chameau,Grenouille,Paresseux,Aigle,Canard,Escargot,Crocodile",
+Actions:"Pêcher,Éternuer,Nager,Jongler,Skier,Ramer,Cuisiner,Dormir,Danser,Conduire,Grimper,Chanter,Repasser,Boxer",
+Nourriture:"Pizza,Banane,Spaghetti,Glace,Ananas,Croissant,Sushi,Pastèque,Omelette,Chocolat,Citron,Soupe,Beignet,Piment,Fromage",
+Lieux:"Plage,Aéroport,Hôpital,Bibliothèque,Cirque,Marché,Stade,Cinéma,Désert,Zoo,Piscine,École,Volcan,Gare,Forêt"};
+let R={duree:60,son:true,vib:true,seuil:.65,inv:false,perso:""};try{Object.assign(R,JSON.parse(localStorage.R||"{}"))}catch(e){}
+const sauver=()=>localStorage.R=JSON.stringify(R);
+let vue,mode,cat,pile,mot,trous,score,fin,T,bloque=true,arme=false,res,partie=0,au;
+const $=i=>document.getElementById(i),B=(t,f,k="")=>`<button class="${k}" onclick="${f}">${t}</button>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+const mel=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function voir(v,h){vue=v;$("a").innerHTML=h}
+function bip(f){if(!R.son)return;au=au||new AudioContext();const o=au.createOscillator(),g=au.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g).connect(au.destination);o.start();o.stop(au.currentTime+.15)}
+function stop(){clearInterval(T);partie++;bloque=true;window.Natif&&Natif.paysage(false)}
+function menu(){stop();voir("menu",`<h1>Tête en carton</h1>${B("🎭 Devine sur le front","categories('front')","c")}${B("🔤 Mot à trous","categories('trous')","c")}${B("⚙️ Paramètres","params()")}`)}
+function categories(m){stop();mode=m;voir("cat",`<h1>Choisis les cartes</h1><div class="g">${[...Object.keys(C),"Mélange",...(R.perso.trim()?["Mes cartes"]:[])].map(n=>B(n,`pret('${n}')`,"c")).join("")}</div>${B("Retour","menu()")}`)}
+function pret(n){stop();cat=n;voir("pret",`<div class="c"><h1>${n}</h1><p>${mode=="front"?"Téléphone sur le front, en largeur. Baisse : trouvé. Lève : passer.":"Complète les lettres manquantes."}</p></div>${B("Jouer","lancer()","oui")}${B("Retour","categories(mode)")}`)}
+function lancer(){const l=cat=="Mes cartes"?R.perso.split("\n").map(s=>s.trim()).filter(Boolean):cat=="Mélange"?Object.values(C).join(",").split(","):C[cat].split(",");
+pile=mel(l);score=0;res=[];const p=++partie;let n=3;window.Natif&&Natif.paysage(mode=="front");
+(function compte(){if(p!=partie)return;if(n){voir("jeu",`<div class="c mot">${n--}</div>`);bip(500);setTimeout(compte,1000)}else{fin=Date.now()+R.duree*1000;T=setInterval(tic,200);suivant()}})()}
+function suivant(){if(!pile.length)return bilan();mot=pile.shift();bloque=false;
+if(mode=="trous"){const i=[...mot].map((c,k)=>/[A-Z]/.test(norm(c))?k:-1).filter(k=>k>=0);trous=mel(i).slice(0,Math.max(1,i.length*.4|0)).sort((a,b)=>a-b)}
+dessin()}
+function dessin(){const haut=`<b><span id="t"></span> · Score ${score}</b>`;
+if(mode=="front")voir("jeu",`${haut}<div class="c mot" id="m">${esc(mot)}</div><div class="g">${B("Passer","repondre(false)","non")}${B("Trouvé","repondre(true)","oui")}</div>`);
+else voir("jeu",`${haut}<div class="c mot" id="m">${esc([...mot].map((c,k)=>trous.includes(k)?"_":c).join(""))}</div><div class="l">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(x=>B(x,`lettre('${x}')`)).join("")}</div>${B("Passer","repondre(false)","non")}`);tic()}
+function lettre(x){if(bloque)return;if(x!=norm(mot[trous[0]])){bip(220);R.vib&&navigator.vibrate(100);return}trous.shift();if(!trous.length)repondre(true);else dessin()}
+function repondre(ok){if(bloque)return;bloque=true;if(ok)score++;res.push((ok?"✅ ":"❌ ")+esc(mot));bip(ok?880:220);R.vib&&navigator.vibrate(ok?80:250);
+const m=$("m");m.className="c mot "+(ok?"oui":"non");m.textContent=mode=="trous"?mot:ok?"Trouvé !":"Passé";const p=partie;setTimeout(()=>p==partie&&suivant(),800)}
+function tic(){const r=Math.ceil((fin-Date.now())/1000);if($("t"))$("t").textContent=Math.max(r,0)+" s";if(r<=0)bilan()}
+function bilan(){stop();bip(150);voir("fin",`<h1>Score : ${score}</h1><div class="c">${res.join("<br>")||"Aucune carte"}</div>${B("Rejouer","pret(cat)","oui")}${B("Menu","menu()")}`)}
+function params(){voir("par",`<h1>Paramètres</h1><div class="g">
+${B("Son : "+(R.son?"oui":"non"),"bascule('son')")}${B("Vibration : "+(R.vib?"oui":"non"),"bascule('vib')")}
+${B("Durée : "+R.duree+" s","tourner('duree',[30,60,90,120])")}${B("Capteur : "+{0.5:"sensible",0.65:"normal",0.8:"ferme"}[R.seuil],"tourner('seuil',[0.5,0.65,0.8])")}
+${B("Gestes : "+(R.inv?"inversés":"normaux"),"bascule('inv')")}</div><p>Mes cartes (un mot par ligne)</p><textarea rows="5" oninput="R.perso=this.value;sauver()">${esc(R.perso)}</textarea>${B("Retour","menu()")}`)}
+function bascule(k){R[k]=!R[k];sauver();params()}
+function tourner(k,l){R[k]=l[(l.indexOf(R[k])+1)%l.length];sauver();params()}
+function pencher(z){if(mode!="front"||vue!="jeu")return;if(Math.abs(z)<.3)arme=true;else if(arme&&!bloque&&Math.abs(z)>R.seuil){arme=false;repondre((z<0)!=R.inv)}}
+function retour(){if(vue=="menu")window.Natif&&Natif.quitter();else menu()}
+menu();
+</script></body></html>
