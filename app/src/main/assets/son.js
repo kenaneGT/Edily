@@ -6,3 +6,12 @@ else if(f==220){note(220,0,.2,'sawtooth');note(160,.15,.3,'sawtooth')}
 else if(f==150){[523,659,784,1047].forEach((n,i)=>note(n,i*.15,.35))}
 else note(f,0,.2,'square')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&R.son&&!/repondre|lettre|aide/.test(b.getAttribute('onclick')))note(700,0,.07,'sine')},true);
+
+// Musique de fond : fichier musique.mp3, en boucle
+const zik=new Audio('musique.mp3');zik.loop=true;zik.volume=.3;
+function jouerMusique(){R.musique!==false&&!document.hidden?zik.play().catch(()=>{}):zik.pause()}
+function basculeMusique(){R.musique=R.musique===false;sauver();jouerMusique();params()}
+const reglages=params;
+params=function(){reglages();document.getElementById('a').insertAdjacentHTML('beforeend',B('🎵 Musique : '+(R.musique===false?'non':'oui'),'basculeMusique()'))};
+document.addEventListener('visibilitychange',jouerMusique);
+jouerMusique();
