@@ -1,6 +1,18 @@
 plugins { id 'com.android.application' }
+
+// Le premier PNG déposé dans assets devient le logo et l'icône
+def images = fileTree('src/main/assets') { include '*.png' }.files.sort()
+if (images) {
+  def source = images.find { it.name == 'logo.png' } ?: images.first()
+  if (source.name != 'logo.png') copy { from source; into 'src/main/assets'; rename { 'logo.png' } }
+  copy { from source; into 'src/main/res/drawable-nodpi'; rename { 'logo.png' } }
+}
+
 android {
   namespace 'com.kenane.carton'
   compileSdk 35
-  defaultConfig { applicationId 'com.kenane.carton'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+  defaultConfig {
+    applicationId 'com.kenane.carton'; minSdk 24; targetSdk 34; versionCode 2; versionName '2.0'
+    manifestPlaceholders = [icone: images ? '@drawable/logo' : '@android:drawable/sym_def_app_icon']
+  }
 }
