@@ -8,7 +8,7 @@ import android.view.WindowManager;
 import android.webkit.*;
 
 public class MainActivity extends Activity implements SensorEventListener {
-  private WebView web; private SensorManager sm; private float z;
+  private WebView web; private SensorManager sm; private float z; private long secousse;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -39,6 +39,9 @@ public class MainActivity extends Activity implements SensorEventListener {
   @Override public void onSensorChanged(SensorEvent e) {
     z = 0.7f * z + 0.3f * e.values[2] / 9.81f;
     web.evaluateJavascript("window.pencher&&pencher(" + z + ")", null);
+    float x = e.values[0], y = e.values[1], w = e.values[2];
+    long t = System.currentTimeMillis();
+    if (x * x + y * y + w * w > 440 && t - secousse > 900) { secousse = t; web.evaluateJavascript("window.secouer&&secouer()", null); }
   }
   @Override public void onAccuracyChanged(Sensor s, int a) {}
   @Override public void onBackPressed() { web.evaluateJavascript("retour()", null); }
