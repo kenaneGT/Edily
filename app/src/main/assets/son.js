@@ -19,4 +19,4 @@ document.addEventListener('visibilitychange',jouerMusique);
 document.addEventListener('click',()=>{zik.paused&&jouerMusique()});
 jouerMusique();
 
-const js=document.createElement('script');js.src='jeux.js';document.body.appendChild(js);
+['mots.js','jeux.js'].forEach(f=>{const js=document.createElement('script');js.src=f;js.async=false;document.body.appendChild(js)});
