@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charades</title></head><body style="background:#3a0a86;color:#fff;font-family:sans-serif">Chargement…
+<script>
+// Version web (iPhone) : réutilise le code de l'application Android
+const base='app/src/main/assets/',logo='file_00000000e054920eaf7fa05cf433f835.png';
+fetch(base+'index.html',{cache:'no-cache'}).then(r=>r.text()).then(h=>{
+h=h.split('logo.png').join(logo)
+.replace('<head>','<head><base href="'+base+'"><title>Charades</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Charades"><link rel="apple-touch-icon" href="'+logo+'">')
+.replace('</body>','<script src="iphone.js"><\/script><script src="son.js"><\/script></body>');
+document.open();document.write(h);document.close()});
+</script></body></html>
