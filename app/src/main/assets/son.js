@@ -7,6 +7,13 @@ else if(f==150){[523,659,784,1047].forEach((n,i)=>note(n,i*.15,.35))}
 else note(f,0,.2,'square')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&R.son&&!/repondre|lettre|aide|tirer/.test(b.getAttribute('onclick')))note(700,0,.07,'sine')},true);
 
+// Image d'accueil toujours entière
+document.head.insertAdjacentHTML('beforeend','<style>.logo{width:auto;height:auto;max-width:92%;max-height:42vh;object-fit:contain;flex:none}</style>');
+
+// Mouvements plus souples : une petite inclinaison suffit
+pencher=function(z){if(mode!='front'||vue!='jeu')return;const s={0.5:.3,0.65:.42,0.8:.6}[R.seuil]||.42;
+if(Math.abs(z)<.25)arme=true;else if(arme&&!bloque&&Math.abs(z)>s){arme=false;repondre((z<0)!=R.inv)}};
+
 // Musique de fond : les deux morceaux joués à tour de rôle
 const PISTES=['gr0za-fun-fun-music-468332.mp3','gr0za-fun-fun-music-627580.mp3'];
 let piste=0;const zik=new Audio(PISTES[0]);zik.volume=.3;
@@ -19,4 +26,4 @@ document.addEventListener('visibilitychange',jouerMusique);
 document.addEventListener('click',()=>{zik.paused&&jouerMusique()});
 jouerMusique();
 
-['mots.js','jeux.js'].forEach(f=>{const js=document.createElement('script');js.src=f;js.async=false;document.body.appendChild(js)});
+['mots.js','jeux.js'].forEach(f=>{const js=document.createElement('script');js.src=f+'?v=5';js.async=false;document.body.appendChild(js)});
