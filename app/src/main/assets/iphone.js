@@ -8,20 +8,26 @@ document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:portrai
 
 window.Natif={paysage(on){document.body.classList.toggle('pays',!!on);scrollTo(0,0)},quitter(){},whatsapp(t){location.href='https://wa.me/237694367475?text='+encodeURIComponent(t)}};
 
-let branche=false,dernier=0;
+// Mouvements : on suit la gravité perpendiculaire à l'écran (baisser / lever).
+// L'iPhone donne le signe inverse d'Android.
+const signe=window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission?-1:1;
+let branche=false,dernier=0,z=0;
 function brancher(){if(branche)return;branche=true;
-addEventListener('deviceorientation',e=>{if(e.beta==null)return;const r=Math.PI/180;pencher(Math.cos(e.beta*r)*Math.cos(e.gamma*r))});
-addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
-if(a.x*a.x+a.y*a.y+a.z*a.z>440&&Date.now()-dernier>900){dernier=Date.now();window.secouer&&secouer()}})}
+addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;
+const force=Math.hypot(a.x,a.y,a.z)/9.81;
+if(force>2.1&&Date.now()-dernier>900){dernier=Date.now();window.secouer&&secouer()}
+// on ignore les à-coups (gestes brusques sur le côté)
+if(force<.7||force>1.35)return;
+z=.7*z+.3*signe*a.z/9.81;pencher(z)})}
 
 // L'iPhone demande l'autorisation des capteurs lors d'un toucher
 let accorde=false,prevenu=false;
 document.addEventListener('click',()=>{
 if(accorde)return;
-const E=window.DeviceOrientationEvent;
+const E=window.DeviceMotionEvent;
 if(!E||!E.requestPermission){accorde=true;return brancher()}
 E.requestPermission().then(r=>{
-if(r=='granted'){accorde=true;brancher();window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&DeviceMotionEvent.requestPermission().catch(()=>{})}
+if(r=='granted'){accorde=true;brancher()}
 else if(!prevenu){prevenu=true;alert('Capteurs refusés. Ferme complètement le jeu, rouvre-le et choisis Autoriser. Les boutons restent utilisables.')}
 }).catch(()=>{});
 },true);
