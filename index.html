@@ -1,12 +1,16 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charades</title></head><body style="background:#3a0a86;color:#fff;font-family:sans-serif">Chargement…
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charades</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Charades">
+<link rel="apple-touch-icon" href="https://kenanegt.github.io/Edily/app/src/main/assets/file_00000000e054920eaf7fa05cf433f835.png">
+<link rel="icon" href="https://kenanegt.github.io/Edily/app/src/main/assets/file_00000000e054920eaf7fa05cf433f835.png"></head><body style="background:#3a0a86;color:#fff;font-family:sans-serif">Chargement…
 <script>
 // Version web (iPhone) : réutilise le code de l'application Android
-const base='app/src/main/assets/',logo='file_00000000e054920eaf7fa05cf433f835.png',v='?v=5';
+const base='app/src/main/assets/',logo='file_00000000e054920eaf7fa05cf433f835.png',v='?v=6';
+const icone='https://kenanegt.github.io/Edily/'+base+logo;
 // Placé dans la page elle-même : pas de vibration sur iPhone, et affichage des erreurs
 const secours='<script>if(!navigator.vibrate)navigator.vibrate=function(){return false};onerror=function(m,f,l){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#c00;color:#fff;font-size:12px;padding:8px;z-index:99";d.textContent="Erreur : "+m+" (ligne "+l+")";document.body.appendChild(d)}<\/script>';
 fetch(base+'index.html'+v,{cache:'no-store'}).then(r=>r.text()).then(h=>{
 h=h.split('logo.png').join(logo)
-.replace('<head>','<head><base href="'+base+'">'+secours+'<title>Charades</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Charades"><link rel="apple-touch-icon" href="'+logo+'">')
+.replace('<head>','<head><base href="'+base+'">'+secours+'<title>Charades</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Charades"><link rel="apple-touch-icon" href="'+icone+'">')
 .replace('</body>','<script src="iphone.js'+v+'"><\/script><script src="son.js'+v+'"><\/script></body>');
 document.open();document.write(h);document.close()});
 </script></body></html>
