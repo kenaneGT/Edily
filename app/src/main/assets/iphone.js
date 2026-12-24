@@ -1,14 +1,27 @@
 // Remplace les fonctions Android dans le navigateur de l'iPhone
-window.Natif={paysage(){},quitter(){},whatsapp(t){location.href='https://wa.me/237694367475?text='+encodeURIComponent(t)}};
 
-function capteurs(){
+// L'iPhone n'a pas de vibration : sans ceci, les boutons Trouvé / Passer plantent
+if(!navigator.vibrate)navigator.vibrate=()=>false;
+
+// L'iPhone ne peut pas forcer la rotation : on tourne l'affichage pendant le jeu
+document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:portrait){body.pays main{position:fixed;top:50%;left:50%;width:100vh;width:100dvh;max-width:none;height:100vw;margin:0;overflow:auto;justify-content:center;transform:translate(-50%,-50%) rotate(90deg);padding:12px 40px}body.pays .c{padding:18px}}</style>');
+
+window.Natif={paysage(on){document.body.classList.toggle('pays',!!on);scrollTo(0,0)},quitter(){},whatsapp(t){location.href='https://wa.me/237694367475?text='+encodeURIComponent(t)}};
+
+let branche=false,dernier=0;
+function brancher(){if(branche)return;branche=true;
 addEventListener('deviceorientation',e=>{if(e.beta==null)return;const r=Math.PI/180;pencher(Math.cos(e.beta*r)*Math.cos(e.gamma*r))});
-let dernier=0;
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
 if(a.x*a.x+a.y*a.y+a.z*a.z>440&&Date.now()-dernier>900){dernier=Date.now();window.secouer&&secouer()}})}
 
-// L'iPhone demande l'autorisation des capteurs au premier toucher
+// L'iPhone demande l'autorisation des capteurs lors d'un toucher
+let accorde=false,prevenu=false;
 document.addEventListener('click',()=>{
-for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent])E&&E.requestPermission&&E.requestPermission().catch(()=>{});
-},{once:true,capture:true});
-capteurs();
+if(accorde)return;
+const E=window.DeviceOrientationEvent;
+if(!E||!E.requestPermission){accorde=true;return brancher()}
+E.requestPermission().then(r=>{
+if(r=='granted'){accorde=true;brancher();window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&DeviceMotionEvent.requestPermission().catch(()=>{})}
+else if(!prevenu){prevenu=true;alert('Capteurs refusés. Ferme complètement le jeu, rouvre-le et choisis Autoriser. Les boutons restent utilisables.')}
+}).catch(()=>{});
+},true);
