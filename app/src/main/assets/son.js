@@ -10,9 +10,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&R
 // Image d'accueil toujours entière
 document.head.insertAdjacentHTML('beforeend','<style>.logo{width:auto;height:auto;max-width:92%;max-height:42vh;object-fit:contain;flex:none}</style>');
 
-// Mouvements plus souples : une petite inclinaison suffit
-pencher=function(z){if(mode!='front'||vue!='jeu')return;const s={0.5:.3,0.65:.42,0.8:.6}[R.seuil]||.42;
-if(Math.abs(z)<.25)arme=true;else if(arme&&!bloque&&Math.abs(z)>s){arme=false;repondre((z<0)!=R.inv)}};
+// Mouvements : inclinaison nette, tenue un court instant
+let depuis=0;
+pencher=function(z){if(mode!='front'||vue!='jeu')return;const s={0.5:.45,0.65:.58,0.8:.72}[R.seuil]||.58;
+if(Math.abs(z)<.3){arme=true;depuis=0;return}
+if(!arme||bloque||Math.abs(z)<=s){depuis=0;return}
+if(!depuis)depuis=Date.now();else if(Date.now()-depuis>150){arme=false;depuis=0;repondre((z<0)!=R.inv)}};
 
 // Musique de fond : les deux morceaux joués à tour de rôle
 const PISTES=['gr0za-fun-fun-music-468332.mp3','gr0za-fun-fun-music-627580.mp3'];
