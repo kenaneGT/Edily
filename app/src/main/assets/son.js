@@ -17,6 +17,17 @@ if(Math.abs(z)<.3){arme=true;depuis=0;return}
 if(!arme||bloque||Math.abs(z)<=s){depuis=0;return}
 if(!depuis)depuis=Date.now();else if(Date.now()-depuis>150){arme=false;depuis=0;repondre((z<0)!=R.inv)}};
 
+// Pause pendant la partie : reprendre, recommencer, options, sortir
+let restant=0;
+const voirBase=voir;
+voir=function(v,h){voirBase(v,h);if(v=='jeu'&&h.includes('id="t"'))document.getElementById('a').insertAdjacentHTML('afterbegin',B('⏸ Pause','pause()','','padding:8px 18px;align-self:flex-end'))};
+function pause(){if(vue=='jeu'){if(bloque)return;restant=fin-Date.now();clearInterval(T);bloque=true}
+voirBase('pause',`<h1>⏸ Pause</h1>${B('▶ Reprendre','reprendre()','j')}${B('🔁 Recommencer','recommencer()')}<div class="d">${B('🔊 Son : '+(R.son?'oui':'non'),'R.son=!R.son;sauver();pause()')}${B('🎵 Musique : '+(R.musique===false?'non':'oui'),'R.musique=R.musique===false;sauver();jouerMusique();pause()')}</div>${B('🏠 Quitter au menu','menu()','non')}`)}
+function reprendre(){fin=Date.now()+restant;bloque=false;arme=false;depuis=0;T=setInterval(tic,200);dessin()}
+function recommencer(){clearInterval(T);typeof comp!='undefined'&&comp?tourEquipe():lancer()}
+const retourBase=retour;
+retour=function(){if(vue=='jeu'&&!bloque)pause();else if(vue=='pause')reprendre();else retourBase()};
+
 // Musique de fond : les deux morceaux joués à tour de rôle
 const PISTES=['gr0za-fun-fun-music-468332.mp3','gr0za-fun-fun-music-627580.mp3'];
 let piste=0;const zik=new Audio(PISTES[0]);zik.volume=.3;
@@ -25,7 +36,7 @@ function jouerMusique(){R.musique!==false&&!document.hidden?zik.play().catch(()=
 function basculeMusique(){R.musique=R.musique===false;sauver();jouerMusique();params()}
 const reglages=params;
 params=function(){reglages();document.getElementById('a').insertAdjacentHTML('beforeend',B('🎵 Musique : '+(R.musique===false?'non':'oui'),'basculeMusique()'))};
-document.addEventListener('visibilitychange',jouerMusique);
+document.addEventListener('visibilitychange',()=>{jouerMusique();if(document.hidden&&vue=='jeu')pause()});
 document.addEventListener('click',()=>{zik.paused&&jouerMusique()});
 jouerMusique();
 
