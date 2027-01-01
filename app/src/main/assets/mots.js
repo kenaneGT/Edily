@@ -1,4 +1,8 @@
 // Grande bibliothèque de mots et anti-répétition
+
+// Pas de noms de personnes : le thème Célébrités est retiré
+delete C['Célébrités'];
+
 const PLUS={
 "Animaux":"Lion,Tigre,Zèbre,Hippopotame,Rhinocéros,Singe,Perroquet,Hibou,Chauve-souris,Dauphin,Baleine,Pieuvre,Tortue,Lézard,Caméléon,Coq,Chèvre,Mouton,Vache,Cochon,Cheval,Âne,Lapin,Souris,Fourmi,Abeille,Papillon,Moustique,Araignée,Autruche,Paon,Hérisson,Panda,Koala,Loup,Renard",
 "Métiers":"Maçon,Menuisier,Électricien,Couturière,Infirmier,Médecin,Professeur,Avocat,Juge,Policier,Soldat,Journaliste,Photographe,Chanteur,Danseur,Peintre,Jardinier,Vendeur,Serveur,Chauffeur de taxi,Architecte,Informaticien,Arbitre,Clown,Forgeron,Berger,Pharmacien,Hôtesse de l'air,Boucher,Éboueur",
@@ -7,7 +11,6 @@ const PLUS={
 "Aliments":"Riz,Poulet,Poisson braisé,Mangue,Papaye,Goyave,Orange,Pomme,Fraise,Raisin,Tomate,Oignon,Carotte,Arachide,Manioc,Igname,Plantain,Maïs,Haricot,Sardine,Yaourt,Miel,Gâteau,Crêpe,Salade,Hamburger,Frites,Noix de coco,Gingembre,Pain",
 "Sports":"Volley-ball,Handball,Athlétisme,Saut en hauteur,Marathon,Karaté,Lutte,Haltérophilie,Gymnastique,Plongeon,Équitation,Tir à l'arc,Ping-pong,Badminton,Baseball,Patinage,Parachutisme,Pétanque,Canoë",
 "Villes & Pays":"Sénégal,Côte d'Ivoire,Nigeria,Gabon,Tchad,Congo,Kenya,Afrique du Sud,Tunisie,Algérie,Ghana,Mali,États-Unis,Espagne,Allemagne,Angleterre,Russie,Inde,Australie,Argentine,Abidjan,Lagos,Libreville,Kinshasa,New York,Rome,Dubaï,Tokyo",
-"Célébrités":"Nelson Mandela,Barack Obama,Pelé,Zinédine Zidane,Neymar,Didier Drogba,Roger Milla,Francis Ngannou,Manu Dibango,Charlotte Dipanda,Fally Ipupa,Burna Boy,Davido,Shakira,Drake,Will Smith,Jackie Chan,Mr Bean,Bob Marley,Marie Curie",
 "Plantes":"Fleur,Herbe,Lierre,Sapin,Chêne,Bananier,Papayer,Cacaoyer,Caféier,Palmier à huile,Aloé vera,Menthe,Basilic,Orchidée,Nénuphar,Canne à sucre,Coton,Hévéa,Ananas,Moringa"};
 Object.entries(PLUS).forEach(([n,m])=>C[n][2]=[...new Set((C[n][2]+','+m).split(','))].join(','));
 Object.assign(C,{
